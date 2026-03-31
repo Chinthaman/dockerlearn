@@ -1,0 +1,534 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --whale: #1D63ED;
+    --whale-light: #e8f0fd;
+    --whale-dark: #0C44A0;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --coral: #993C1D;
+    --coral-light: #FAECE7;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --gray-light: #F1EFE8;
+  }
+
+  body { background: transparent; font-family: 'DM Sans', sans-serif; }
+
+  .sheet { padding: 0 0 2rem; }
+
+  .header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 1.25rem 1.5rem 1rem;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    margin-bottom: 1.25rem;
+  }
+  .whale-icon {
+    width: 42px; height: 42px; background: var(--whale); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .whale-icon svg { width: 26px; height: 26px; fill: #fff; }
+  .header h1 { font-size: 20px; font-weight: 600; color: var(--color-text-primary); letter-spacing: -0.3px; }
+  .header p { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .tabs {
+    display: flex; gap: 6px; padding: 0 1.5rem;
+    flex-wrap: wrap; margin-bottom: 1.25rem;
+  }
+  .tab {
+    font-size: 12px; font-weight: 500; padding: 5px 12px;
+    border-radius: 20px; cursor: pointer; border: 0.5px solid var(--color-border-secondary);
+    color: var(--color-text-secondary); background: transparent;
+    transition: all .15s;
+  }
+  .tab:hover { background: var(--color-background-secondary); }
+  .tab.active { background: var(--whale); color: #fff; border-color: var(--whale); }
+
+  .section { display: none; padding: 0 1.5rem; }
+  .section.visible { display: block; }
+
+  .section-title {
+    font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--color-text-secondary); margin: 1.25rem 0 .6rem;
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  .cmd-grid {
+    display: grid; grid-template-columns: 1fr; gap: 8px;
+  }
+
+  .cmd-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 10px; overflow: hidden;
+  }
+  .cmd-card:hover { border-color: var(--color-border-secondary); }
+
+  .cmd-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 8px; padding: 10px 12px 8px;
+  }
+  .cmd-label { font-size: 13px; font-weight: 500; color: var(--color-text-primary); flex-shrink: 0; }
+  .cmd-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; line-height: 1.4; }
+
+  .badge {
+    font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px;
+    white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+  }
+  .badge-run    { background: var(--teal-light);   color: var(--teal); }
+  .badge-build  { background: var(--whale-light);  color: var(--whale-dark); }
+  .badge-image  { background: var(--amber-light);  color: var(--amber); }
+  .badge-container { background: var(--coral-light); color: var(--coral); }
+  .badge-lifecycle { background: var(--purple-light); color: var(--purple); }
+  .badge-debug  { background: var(--gray-light);   color: #5F5E5A; }
+  .badge-file   { background: #fdf2ff;             color: #7c3aed; }
+
+  .cmd-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; background: var(--color-background-secondary);
+    border-top: 0.5px solid var(--color-border-tertiary);
+    padding: 7px 12px; color: var(--color-text-primary);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer; user-select: all;
+  }
+  .cmd-code:hover { background: var(--color-background-tertiary); }
+  .cmd-code .kw { color: var(--whale); font-weight: 600; }
+  .cmd-code .arg { color: var(--teal); }
+  .cmd-code .flag { color: var(--amber); }
+  .cmd-code .cmt { color: var(--color-text-secondary); font-size: 11px; }
+  .copy-btn {
+    font-size: 10px; color: var(--color-text-secondary); opacity: 0;
+    transition: opacity .15s; white-space: nowrap;
+    background: none; border: none; cursor: pointer; font-family: inherit;
+    padding: 2px 4px;
+  }
+  .cmd-code:hover .copy-btn { opacity: 1; }
+  .copy-btn.copied { color: var(--teal); opacity: 1; }
+
+  .multi-code {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    background: var(--color-background-secondary);
+    border-top: 0.5px solid var(--color-border-tertiary);
+    padding: 8px 12px; line-height: 1.7;
+    color: var(--color-text-primary);
+  }
+  .multi-code .line { display: flex; gap: 8px; }
+  .multi-code .ln { color: var(--color-text-secondary); min-width: 18px; text-align: right; user-select: none; }
+  .multi-code .kw { color: #7c3aed; font-weight: 600; }
+  .multi-code .arg { color: var(--teal); }
+  .multi-code .cmt { color: var(--color-text-secondary); }
+
+  .tip {
+    background: var(--whale-light); border-left: 3px solid var(--whale);
+    border-radius: 0 8px 8px 0; padding: 8px 12px; font-size: 12px;
+    color: var(--whale-dark); margin-top: 8px; line-height: 1.5;
+  }
+  .tip strong { font-weight: 600; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+
+  .flow-row {
+    display: flex; align-items: center; gap: 0; margin: 1rem 0;
+    overflow-x: auto;
+  }
+  .flow-step {
+    background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary);
+    border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 500;
+    text-align: center; white-space: nowrap; color: var(--color-text-primary);
+    min-width: 80px;
+  }
+  .flow-step span { display: block; font-size: 10px; font-weight: 400; color: var(--color-text-secondary); margin-top: 2px; }
+  .flow-arrow {
+    font-size: 14px; color: var(--color-text-secondary);
+    padding: 0 6px; flex-shrink: 0;
+  }
+  .flow-step.hl { background: var(--whale); color: #fff; border-color: var(--whale); }
+  .flow-step.hl span { color: rgba(255,255,255,.75); }
+</style>
+
+<div class="sheet">
+  <div class="header">
+    <div class="whale-icon">
+      <svg viewBox="0 0 32 32"><path d="M28 8c-1.1 0-2 .9-2 2v2h-2V8c0-2.2-1.8-4-4-4H8C5.8 4 4 5.8 4 8v8c0 3.3 2.7 6 6 6h.5l-1 4H8v2h16v-2h-1.5l-1-4H22c3.3 0 6-2.7 6-6v-5c0-.6.4-1 1-1h1V8h-2zm-6 12H10c-2.2 0-4-1.8-4-4V8c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v8c0 2.2-1.8 4-4 4zm2.5 6h-9l1-4h7l1 4z"/></svg>
+    </div>
+    <div>
+      <h1>Docker Cheat Sheet</h1>
+      <p>Complete reference for no-code beginners — Dockerfile → Build → Run → Manage</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('workflow')">🗺 Workflow</button>
+    <button class="tab" onclick="showTab('dockerfile')">📄 Dockerfile</button>
+    <button class="tab" onclick="showTab('images')">🖼 Images</button>
+    <button class="tab" onclick="showTab('containers')">📦 Containers</button>
+    <button class="tab" onclick="showTab('lifecycle')">♻️ Lifecycle</button>
+    <button class="tab" onclick="showTab('debug')">🔍 Debug</button>
+  </div>
+
+  <!-- WORKFLOW -->
+  <div class="section visible" id="tab-workflow">
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;line-height:1.6;">
+      Docker follows a simple 3-step process. You write a <strong>Dockerfile</strong>, build it into an <strong>Image</strong>, then run it as a <strong>Container</strong>.
+    </p>
+
+    <div class="flow-row">
+      <div class="flow-step">📄 Dockerfile<span>Instructions file</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step hl">docker build<span>Creates image</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">🖼 Image<span>Snapshot / template</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step hl">docker run<span>Starts container</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">📦 Container<span>Live, running app</span></div>
+    </div>
+
+    <div class="tip">
+      <strong>Mental model:</strong> A Dockerfile is a recipe 🧾 → An Image is a frozen cake 🎂 → A Container is a slice you're eating 🍰. You can make many containers from one image!
+    </div>
+
+    <div class="section-title" style="margin-top:1.25rem">Quick-start sequence</div>
+    <div class="cmd-grid">
+      <div class="cmd-card">
+        <div class="cmd-top">
+          <div><div class="cmd-label">Step 1 — Write Dockerfile</div><div class="cmd-desc">Create a file named <code>Dockerfile</code> (no extension) in your project folder</div></div>
+          <span class="badge badge-file">File</span>
+        </div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top">
+          <div><div class="cmd-label">Step 2 — Build image</div><div class="cmd-desc">Turn your Dockerfile into a reusable image</div></div>
+          <span class="badge badge-build">Build</span>
+        </div>
+        <div class="cmd-code" onclick="copyCmd(this)">
+          <span><span class="kw">docker build</span> <span class="flag">-t</span> <span class="arg">myapp:v1</span> .</span>
+          <button class="copy-btn">copy</button>
+        </div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top">
+          <div><div class="cmd-label">Step 3 — Run container</div><div class="cmd-desc">Start a container from your image</div></div>
+          <span class="badge badge-run">Run</span>
+        </div>
+        <div class="cmd-code" onclick="copyCmd(this)">
+          <span><span class="kw">docker run</span> <span class="flag">-d -p</span> <span class="arg">8080:80</span> myapp:v1</span>
+          <button class="copy-btn">copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCKERFILE -->
+  <div class="section" id="tab-dockerfile">
+    <div class="section-title">Minimal Dockerfile example</div>
+    <div class="cmd-card">
+      <div class="cmd-top">
+        <div><div class="cmd-label">Node.js app — complete Dockerfile</div><div class="cmd-desc">Copy this and replace values for your own project</div></div>
+        <span class="badge badge-file">Dockerfile</span>
+      </div>
+      <div class="multi-code">
+        <div class="line"><span class="ln">1</span><span><span class="kw">FROM</span> <span class="arg">node:20-alpine</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># base image (OS + runtime)</span></span></div>
+        <div class="line"><span class="ln">2</span><span>&nbsp;</span></div>
+        <div class="line"><span class="ln">3</span><span><span class="kw">WORKDIR</span> <span class="arg">/app</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># working folder inside container</span></span></div>
+        <div class="line"><span class="ln">4</span><span>&nbsp;</span></div>
+        <div class="line"><span class="ln">5</span><span><span class="kw">COPY</span> <span class="arg">package*.json ./</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># copy package files first</span></span></div>
+        <div class="line"><span class="ln">6</span><span><span class="kw">RUN</span> <span class="arg">npm install</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># install dependencies</span></span></div>
+        <div class="line"><span class="ln">7</span><span>&nbsp;</span></div>
+        <div class="line"><span class="ln">8</span><span><span class="kw">COPY</span> <span class="arg">. .</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># copy rest of your code</span></span></div>
+        <div class="line"><span class="ln">9</span><span>&nbsp;</span></div>
+        <div class="line"><span class="ln">10</span><span><span class="kw">EXPOSE</span> <span class="arg">3000</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt"># port your app listens on</span></span></div>
+        <div class="line"><span class="ln">11</span><span>&nbsp;</span></div>
+        <div class="line"><span class="ln">12</span><span><span class="kw">CMD</span> <span class="arg">["node", "server.js"]</span> &nbsp;&nbsp;<span class="cmt"># command to start the app</span></span></div>
+      </div>
+    </div>
+
+    <div class="section-title">Key Dockerfile instructions</div>
+    <div class="cmd-grid">
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">FROM</div><div class="cmd-desc">Always the first line. Picks the base image (OS + language runtime)</div></div><span class="badge badge-file">Required</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">FROM</span> <span class="arg">python:3.11-slim</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">WORKDIR</div><div class="cmd-desc">Sets the active folder inside the container. Like cd in terminal</div></div></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">WORKDIR</span> <span class="arg">/app</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">COPY</div><div class="cmd-desc">Copies files from your computer into the image</div></div></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">COPY</span> <span class="arg">./src /app/src</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">RUN</div><div class="cmd-desc">Runs a command during the build (install packages, compile, etc.)</div></div></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">RUN</span> <span class="arg">pip install -r requirements.txt</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">EXPOSE</div><div class="cmd-desc">Documents which port the app uses (doesn't publish it — that's -p in docker run)</div></div></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">EXPOSE</span> <span class="arg">8080</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">CMD</div><div class="cmd-desc">The default command that runs when the container starts. Only one allowed</div></div></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">CMD</span> <span class="arg">["python", "app.py"]</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">ENV</div><div class="cmd-desc">Sets environment variables inside the container</div></div></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">ENV</span> <span class="arg">NODE_ENV=production</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">ARG</div><div class="cmd-desc">Build-time variable. Passed in with --build-arg at build time</div></div></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">ARG</span> <span class="arg">VERSION=1.0</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGES -->
+  <div class="section" id="tab-images">
+    <div class="section-title">Build an image</div>
+    <div class="cmd-grid">
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Build with a name and tag</div><div class="cmd-desc">The dot (.) means "use the Dockerfile in this folder"</div></div><span class="badge badge-build">Build</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker build</span> <span class="flag">-t</span> <span class="arg">myapp:latest</span> .</span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Build with a specific version tag</div><div class="cmd-desc">Always tag versions so you can roll back easily</div></div><span class="badge badge-build">Build</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker build</span> <span class="flag">-t</span> <span class="arg">myapp:v2.1</span> .</span><button class="copy-btn">copy</button></div>
+      </div>
+    </div>
+
+    <div class="section-title">List & inspect images</div>
+    <div class="cmd-grid">
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">List all images on your machine</div><div class="cmd-desc">Shows name, tag, ID, created date, and file size</div></div><span class="badge badge-image">Images</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker images</span></span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">List images (long form)</div><div class="cmd-desc">Same result, alternative syntax</div></div><span class="badge badge-image">Images</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker image ls</span></span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Remove / delete an image</div><div class="cmd-desc">Use the image name:tag or its ID</div></div><span class="badge badge-image">Images</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker rmi</span> <span class="arg">myapp:v1</span></span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Remove all unused images</div><div class="cmd-desc">Frees up disk space. Adds -a to remove all not used by a container</div></div><span class="badge badge-image">Images</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker image prune</span> <span class="flag">-a</span></span><button class="copy-btn">copy</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTAINERS -->
+  <div class="section" id="tab-containers">
+    <div class="section-title">Run a container</div>
+    <div class="cmd-grid">
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Basic run</div><div class="cmd-desc">Runs the image and shows output in terminal</div></div><span class="badge badge-run">Run</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="arg">myapp:latest</span></span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Run in background (detached)</div><div class="cmd-desc"><code>-d</code> runs silently in the background, freeing your terminal</div></div><span class="badge badge-run">Run</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="flag">-d</span> <span class="arg">myapp:latest</span></span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Run with port mapping</div><div class="cmd-desc"><code>-p host:container</code> — visit localhost:8080 to access your app</div></div><span class="badge badge-run">Run</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="flag">-d -p</span> <span class="arg">8080:3000</span> myapp:latest</span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Run with a custom name</div><div class="cmd-desc">Naming containers makes them easier to manage</div></div><span class="badge badge-run">Run</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="flag">-d --name</span> <span class="arg">my-web-server</span> myapp:latest</span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Auto-restart always</div><div class="cmd-desc">Container restarts automatically if it crashes or the server reboots</div></div><span class="badge badge-run">Run</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="flag">-d --restart</span> <span class="arg">always</span> myapp:latest</span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Full production run</div><div class="cmd-desc">Background + named + port mapped + always restart</div></div><span class="badge badge-run">Run</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="flag">-d --name</span> <span class="arg">api</span> <span class="flag">-p</span> <span class="arg">80:3000</span> <span class="flag">--restart</span> <span class="arg">always</span> myapp</span><button class="copy-btn">copy</button></div>
+      </div>
+    </div>
+
+    <div class="section-title">List containers</div>
+    <div class="cmd-grid">
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Running containers only</div><div class="cmd-desc">Shows only containers that are currently active</div></div><span class="badge badge-container">List</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker ps</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">All containers (incl. stopped)</div><div class="cmd-desc">Add <code>-a</code> to show stopped containers too</div></div><span class="badge badge-container">List</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker ps</span> <span class="flag">-a</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Only stopped containers</div><div class="cmd-desc">Filter by exited status</div></div><span class="badge badge-container">List</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker ps</span> <span class="flag">-a --filter</span> <span class="arg">"status=exited"</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Show container IDs only</div><div class="cmd-desc">Useful for scripting and batch operations</div></div><span class="badge badge-container">List</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker ps</span> <span class="flag">-aq</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIFECYCLE -->
+  <div class="section" id="tab-lifecycle">
+    <div class="section-title">Stop, start & restart</div>
+    <div class="cmd-grid">
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Stop a container</div><div class="cmd-desc">Gracefully stops a running container</div></div><span class="badge badge-lifecycle">Stop</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker stop</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Force stop (kill)</div><div class="cmd-desc">Immediately kills the container process</div></div><span class="badge badge-lifecycle">Stop</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker kill</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Start a stopped container</div><div class="cmd-desc">Restarts a container that was stopped</div></div><span class="badge badge-lifecycle">Start</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker start</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Restart a container</div><div class="cmd-desc">Stop + start in one command</div></div><span class="badge badge-lifecycle">Restart</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker restart</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Restart policies</div>
+    <div class="cmd-grid">
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">--restart no</div><div class="cmd-desc">Default. Never auto-restart.</div></div></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="flag">--restart</span> <span class="arg">no</span> myapp</span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">--restart always</div><div class="cmd-desc">Always restart — even on Docker daemon restart or server reboot ✅ best for production</div></div></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="flag">--restart</span> <span class="arg">always</span> myapp</span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">--restart on-failure</div><div class="cmd-desc">Restart only if container exits with an error (non-zero exit code)</div></div></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="flag">--restart</span> <span class="arg">on-failure:5</span> myapp</span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">--restart unless-stopped</div><div class="cmd-desc">Like always, but won't restart if you manually stopped it</div></div></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker run</span> <span class="flag">--restart</span> <span class="arg">unless-stopped</span> myapp</span><button class="copy-btn">copy</button></div>
+      </div>
+    </div>
+
+    <div class="section-title">Remove containers</div>
+    <div class="cmd-grid">
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Remove a stopped container</div><div class="cmd-desc">Must be stopped first</div></div></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker rm</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Force remove (even if running)</div><div class="cmd-desc">Stops and removes in one command</div></div></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker rm</span> <span class="flag">-f</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Remove all stopped containers</div><div class="cmd-desc">Cleans up all exited containers at once</div></div></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker container prune</span></span><button class="copy-btn">copy</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEBUG -->
+  <div class="section" id="tab-debug">
+    <div class="section-title">Logs</div>
+    <div class="cmd-grid">
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">View container logs</div><div class="cmd-desc">Shows all output the container has printed</div></div><span class="badge badge-debug">Logs</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker logs</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Follow logs in real time</div><div class="cmd-desc"><code>-f</code> streams new log lines as they appear (like tail -f)</div></div><span class="badge badge-debug">Logs</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker logs</span> <span class="flag">-f</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Show last N lines</div><div class="cmd-desc">See only the most recent log lines</div></div><span class="badge badge-debug">Logs</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker logs</span> <span class="flag">--tail</span> <span class="arg">50</span> my-web-server</span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Logs with timestamps</div><div class="cmd-desc">Add time to every log line</div></div><span class="badge badge-debug">Logs</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker logs</span> <span class="flag">-f -t</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+      </div>
+    </div>
+
+    <div class="section-title">Get inside the container</div>
+    <div class="cmd-grid">
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Open a bash shell inside a running container</div><div class="cmd-desc">Like SSH into a server. Type <code>exit</code> to leave</div></div><span class="badge badge-debug">Shell</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker exec</span> <span class="flag">-it</span> <span class="arg">my-web-server bash</span></span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Use sh if bash is not available</div><div class="cmd-desc">Alpine-based images often only have sh</div></div><span class="badge badge-debug">Shell</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker exec</span> <span class="flag">-it</span> <span class="arg">my-web-server sh</span></span><button class="copy-btn">copy</button></div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Run a single command inside container</div><div class="cmd-desc">Execute one command without staying inside</div></div><span class="badge badge-debug">Shell</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker exec</span> <span class="arg">my-web-server</span> <span class="arg">cat /etc/hosts</span></span><button class="copy-btn">copy</button></div>
+      </div>
+    </div>
+
+    <div class="section-title">List files & inspect</div>
+    <div class="cmd-grid">
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">List files inside container</div></div><span class="badge badge-debug">Files</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker exec</span> <span class="arg">myapp ls -la /app</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Check running processes</div></div><span class="badge badge-debug">Inspect</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker top</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Inspect container details</div><div class="cmd-desc">Full JSON with IP, mounts, env vars, etc.</div></div><span class="badge badge-debug">Inspect</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker inspect</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-top"><div><div class="cmd-label">Live CPU & memory usage</div><div class="cmd-desc">Real-time resource stats (press Ctrl+C to stop)</div></div><span class="badge badge-debug">Stats</span></div>
+          <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker stats</span> <span class="arg">my-web-server</span></span><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+      <div class="cmd-card">
+        <div class="cmd-top"><div><div class="cmd-label">Copy files from container to your machine</div></div><span class="badge badge-debug">Files</span></div>
+        <div class="cmd-code" onclick="copyCmd(this)"><span><span class="kw">docker cp</span> <span class="arg">myapp:/app/logs ./local-logs</span></span><button class="copy-btn">copy</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('visible');
+  event.target.classList.add('active');
+}
+function copyCmd(el) {
+  const text = el.innerText.replace('copy','').replace('copied','').trim();
+  navigator.clipboard.writeText(text).catch(() => {});
+  const btn = el.querySelector('.copy-btn');
+  if (btn) { btn.textContent = 'copied'; btn.classList.add('copied'); setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1500); }
+}
+</script>
